@@ -1,0 +1,37 @@
+version: "3.9"
+services:
+  postgres:
+    image: postgres:16
+    container_name: choufjob-postgres
+    environment:
+      POSTGRES_DB: choufjob
+      POSTGRES_USER: choufjob
+      POSTGRES_PASSWORD: choufjob
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    container_name: choufjob-redis
+    ports:
+      - "6379:6379"
+
+  api:
+    build: .
+    container_name: choufjob-api
+    depends_on:
+      - postgres
+      - redis
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/choufjob
+      SPRING_DATASOURCE_USERNAME: choufjob
+      SPRING_DATASOURCE_PASSWORD: choufjob
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:
